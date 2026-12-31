@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EquiSync v0.1 — Pay Equity Auditing Engine</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-mark" aria-hidden="true">ES</div>
+    <div>
+      <h1>EquiSync <span class="badge-version">v0.1</span> <span class="live-indicator" title="Connected to live audit API"><span class="live-dot" aria-hidden="true"></span><span>Live</span></span></h1>
+      <p class="subtitle">Open-source pay equity auditing &amp; remediation engine</p>
+    </div>
+  </div>
+  <nav class="topbar-actions">
+    <a class="btn btn-ghost" href="/audit/export?format=csv" download>Export CSV</a>
+    <a class="btn btn-ghost" href="/docs" target="_blank" rel="noopener">API Docs</a>
+    <button id="refreshBtn" class="btn btn-primary" type="button">Run Audit</button>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="kpi-grid" aria-label="Equity summary metrics">
+    <article class="card kpi-card score-card stagger" style="--i:0">
+      <div class="score-gauge-wrap">
+        <svg viewBox="0 0 120 120" class="score-gauge" aria-label="Equity Health Score">
+          <circle cx="60" cy="60" r="50" class="gauge-track"/>
+          <circle id="gaugeArc" cx="60" cy="60" r="50" class="gauge-arc"/>
+        </svg>
+        <div class="score-center"><span id="kpiScore">0.0</span><small id="kpiGrade">—</small></div>
+      </div>
+      <div>
+        <div class="row-wrap">
+          <span class="kpi-label">Equity Health Score</span>
+          <button id="resetGaugeBtn" class="preview-pill hidden" type="button" title="Reset gauge to live audit score">Simulated · Reset</button>
+        </div>
+        <div id="scoreSubtext" class="kpi-sub">Loading audit…</div>
+      </div>
+    </article>
+    <div class="kpi-subgrid">
+      <article class="card kpi-card stagger" style="--i:1"><div class="kpi-label">Total Payroll</div><div id="kpiPayroll" class="kpi-value">—</div><div id="kpiPayrollSub" class="kpi-sub">—</div></article>
+      <article class="card kpi-card stagger" style="--i:2"><div class="kpi-label">Flagged Employees</div><div id="kpiFlagged" class="kpi-value">—</div><div id="kpiFlaggedSub" class="kpi-sub">—</div></article>
+      <article class="card kpi-card stagger" style="--i:3"><div class="kpi-label">Remediation Cost</div><div id="kpiRemediation" class="kpi-value">—</div><div id="kpiRemediationSub" class="kpi-sub">—</div></article>
+      <article class="card kpi-card stagger" style="--i:4"><div class="kpi-label">Turnover Exposure</div><div id="kpiTurnover" class="kpi-value">—</div><div id="kpiTurnoverSub" class="kpi-sub">—</div></article>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <article class="card stagger" style="--i:5">
+      <div class="card-header">
+        <div><h2>Department Equity Health</h2><p class="muted">Average compa-ratio &amp; band health across departments</p></div>
+        <span id="headcountPill" class="pill">— employees</span>
+      </div>
+      <div id="deptBars" class="stack-md"></div>
+    </article>
+    <article class="card stagger" style="--i:6">
+      <div class="card-header">
+        <h2>CFO Budget Amortization</h2>
+        <div class="row-wrap">
+          <div class="seg" id="quarterSegmented" role="radiogroup" aria-label="Amortization quarters" data-count="3" data-index="2">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button class="seg-opt" type="button" role="radio" aria-checked="false" data-value="1">1Q</button>
+            <button class="seg-opt" type="button" role="radio" aria-checked="false" data-value="2">2Q</button>
+            <button class="seg-opt is-active" type="button" role="radio" aria-checked="true" data-value="4">4Q</button>
+          </div>
+          <div class="seg" id="strategySegmented" role="radiogroup" aria-label="Phasing strategy" data-count="2" data-index="0">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button class="seg-opt is-active" type="button" role="radio" aria-checked="true" data-value="risk_prioritized">Risk-First</button>
+            <button class="seg-opt" type="button" role="radio" aria-checked="false" data-value="even">Even</button>
+          </div>
+        </div>
+      </div>
+      <div id="budgetSummary" class="mini-kpis"></div>
+      <div id="budgetChart" class="quarter-chart"></div>
+    </article>
+  </section>
+
+  <section class="card stagger" style="--i:7">
+    <div class="card-header">
+      <div><h2>Ripple Effect Simulator</h2><p class="muted">Drag the slider to preview how a proposed raise shifts band medians, peer compa-ratios, and equity scores without modifying stored records.</p></div>
+    </div>
+    <form id="simForm" class="sim-form">
+      <label>Employee<select id="simEmployee" required></select></label>
+      <label>Adjustment Type<select id="simMode"><option value="raise_percent">Raise (%)</option><option value="raise_amount">Raise Amount ($)</option><option value="proposed_base_pay">Proposed Base Pay ($)</option></select></label>
+      <label>Value<input id="simValue" type="number" step="0.5" value="15" required></label>
+      <button class="btn btn-primary" type="submit">Simulate Raise</button>
+    </form>
+    <div class="slider-row">
+      <span id="simSliderMin" class="slider-bound">-5%</span>
+      <input id="simSlider" class="spring-slider" type="range" min="-5" max="40" step="0.5" value="15" aria-label="Proposed adjustment slider">
+      <span id="simSliderMax" class="slider-bound">+40%</span>
+    </div>
+    <div id="simResult" class="sim-result hidden"></div>
+  </section>
+
+  <section class="card stagger" style="--i:8">
+    <div class="card-header">
+      <div><h2>Flagged Employees &amp; Flight Risk</h2><p class="muted">Sorted by severity and attrition risk. Tap <strong>Details</strong> for risk factors or <strong>Simulate</strong> to preview a raise.</p></div>
+      <div id="severityChips" class="row-wrap" role="group" aria-label="Filter by severity">
+        <button class="chip is-active" type="button" data-severity="all">All</button>
+        <button class="chip" type="button" data-severity="critical">Critical</button>
+        <button class="chip" type="button" data-severity="warning">Warning</button>
+        <button class="chip" type="button" data-severity="overpaid">Overpaid</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Role / Level</th><th>Base Pay</th><th>Compa-Ratio</th><th>Perf</th><th>Severity</th><th>Flight Risk</th><th>Remediation Gap</th><th>Turnover Cost</th><th>Action</th></tr></thead>
+        <tbody id="alertsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card stagger" style="--i:9">
+    <div class="card-header">
+      <div><h2>Import Payroll Export (CSV / Excel)</h2><p class="muted">Plug in any HRIS export with optional YAML/JSON column mapping.</p></div>
+    </div>
+    <form id="importForm" class="import-form">
+      <label>Payroll File (.csv / .xlsx)<input id="payrollFile" type="file" accept=".csv,.xlsx,.xls" required></label>
+      <label>Optional Mapping File (.yaml / .json)<input id="mappingFile" type="file" accept=".yaml,.yml,.json"></label>
+      <button class="btn btn-primary" type="submit">Import &amp; Re-Audit</button>
+    </form>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"><span id="toastDot" class="toast-dot" aria-hidden="true"></span><span id="toastText"></span></div>
+
+<div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-sheet">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-header">
+      <div><h3 id="modalTitle">Employee Details</h3><p id="modalSubtitle" class="muted"></p></div>
+      <button id="modalCloseBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Close details">Close</button>
+    </div>
+    <div id="modalBody" class="stack-md"></div>
+    <div class="modal-footer"><button id="modalSimBtn" class="btn btn-primary" type="button">Simulate Remediation Raise</button></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <span>EquiSync v0.1 — Pluggable Open-Source Pay Equity Engine</span>
+  <span><a href="/connectors" target="_blank" rel="noopener">Registered Connectors</a> · <a href="/docs" target="_blank" rel="noopener">OpenAPI Spec</a></span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

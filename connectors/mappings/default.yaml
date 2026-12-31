@@ -1,0 +1,46 @@
+# Default EquiSync column mapping (YAML)
+# Customize the lists on the right to match any CSV/Excel export with zero code changes.
+
+fields:
+  employee_id:
+    - employee_id
+    - emp_id
+    - id
+    - worker_id
+  department:
+    - department
+    - dept
+    - team
+  role:
+    - role
+    - job_title
+    - title
+  level:
+    - level
+    - grade
+    - band
+    - job_level
+  base_pay:
+    - base_pay
+    - annual_salary
+    - base_salary
+    - salary
+  compa_ratio:
+    - compa_ratio
+    - compa
+  performance_rating:
+    - performance_rating
+    - perf_rating
+    - rating
+  tenure_months:
+    - tenure_months
+    - months_of_service
+  currency:
+    - currency
+    - currency_code
+
+defaults:
+  currency: USD
+
+multipliers: {}
+sheet_name: 0

@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "employee_id": ["Employee #", "emp_code"],
+    "department": ["Division", "Department Name"],
+    "role": ["Job Title", "Position"],
+    "level": ["Pay Grade", "Job Level"],
+    "base_pay": ["Annual Base Pay", "Pay Rate"],
+    "compa_ratio": ["Compa Ratio"],
+    "performance_rating": ["Annual Review Score", "Rating"],
+    "tenure_months": ["Years of Service"],
+    "currency": ["Pay Currency"]
+  },
+  "defaults": {
+    "currency": "USD"
+  },
+  "multipliers": {
+    "tenure_months": 12
+  },
+  "sheet_name": 0
+}
